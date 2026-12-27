@@ -26,7 +26,12 @@ const allowedOrigins = [
 
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
+        if (!origin) return callback(null, true);
+        const normalized = normalizeOrigin(origin);
+        if (
+            allowedOrigins.includes(normalized) ||
+            /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalized)
+        ) {
             return callback(null, true);
         }
         return callback(new Error("Not allowed by CORS"));
