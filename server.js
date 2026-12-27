@@ -14,20 +14,24 @@ const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 
+const normalizeOrigin = (url) => url.trim().replace(/\/+$/, "");
+
 const allowedOrigins = [
     "http://localhost:5173",
+    "http://localhost:4173",
     ...(process.env.CLIENT_URL
-        ? process.env.CLIENT_URL.split(",").map((url) => url.trim())
+        ? process.env.CLIENT_URL.split(",").map(normalizeOrigin).filter(Boolean)
         : [])
 ];
 
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || allowedOrigins.includes(normalizeOrigin(origin))) {
             return callback(null, true);
         }
         return callback(new Error("Not allowed by CORS"));
     },
+    credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"]
 }));

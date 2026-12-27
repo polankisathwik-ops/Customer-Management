@@ -27,7 +27,16 @@ function Register() {
       await register(name, email, password);
       navigate("/login");
     } catch (err) {
-      setError(err.response?.data?.message || "Registration failed.");
+      if (!err.response) {
+        setError(
+          "Cannot reach the server. Check that the backend is running, VITE_API_URL is set, and CORS allows this site."
+        );
+      } else {
+        setError(
+          err.response.data?.message ||
+            `Registration failed (${err.response.status}).`
+        );
+      }
     } finally {
       setLoading(false);
     }

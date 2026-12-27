@@ -26,9 +26,16 @@ function Login() {
       await login(email, password);
       navigate("/dashboard");
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Login failed. Check your credentials."
-      );
+      if (!err.response) {
+        setError(
+          "Cannot reach the server. Check that the backend is running, VITE_API_URL is set, and CORS allows this site."
+        );
+      } else {
+        setError(
+          err.response.data?.message ||
+            `Login failed (${err.response.status}). Check your credentials.`
+        );
+      }
     } finally {
       setLoading(false);
     }
